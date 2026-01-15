@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impostor Pro Global</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap');
+        
+        :root {
+            --primary-gradient: linear-gradient(to right, #60a5fa, #a855f7);
+        }
+
+        body {
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: direction 0.3s ease;
+        }
+
+        .glass {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-text {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+        }
+
+        .input-dark {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 12px;
+            padding: 12px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-dark:focus {
+            border-color: #3b82f6;
+        }
+
+        .btn-back {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .timer-critical {
+            color: #ef4444;
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(-2px, 0); }
+            50% { transform: translate(2px, 0); }
+            75% { transform: translate(-2px, 0); }
+            100% { transform: translate(0, 0); }
+        }
+
+        /* RTL Specifics */
+        [dir="rtl"] .btn-back { flex-direction: row-reverse; }
+        [dir="rtl"] .next-arrow { transform: rotate(180deg); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4">
+
+    <div id="app" class="w-full max-w-md flex flex-col min-h-[90vh]">
+        <header class="py-8 text-center">
+            <h1 class="text-5xl tracking-tighter logo-text">IMPOSTOR</h1>
+        </header>
+
+        <main id="game-container" class="flex-grow flex flex-col">
+            <!-- Content -->
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="fixed inset-0 bg-slate-950/98 z-50 hidden flex items-center justify-center p-4">
+        <div id="modal-content" class="glass p-8 rounded-3xl w-full max-w-sm text-center shadow-2xl border-2 border-white/5">
+        </div>
+    </div>
+
+    <script>
+        const I18N = {
+            es: {
+                setupTitle: "Parámetros", namesTitle: "Nombres", langLabel: "Idioma / Language", playersLabel: "Jugadores", timeLabel: "Tiempo", catLabel: "Categoría", nextBtn: "SIGUIENTE", backBtn: "VOLVER", adjustBtn: "AJUSTES", startBtn: "EMPEZAR PARTIDA", passDevice: "Pasa el dispositivo", viewRole: "VER MI ROL", ready: "¡Listos!", starterIs: "Quien empieza la ronda es:", startTime: "¡EMPEZAR TIEMPO!", gameCat: "Categoría", gameTime: "Tiempo", gameStartTurn: "Turno inicial", gameDesc: "Digan su palabra en orden y debatan.", goToVote: "IR A VOTACIÓN", whoLies: "¿Quién miente?", idLabel: "ID #", imposterCaught: "¡CAZADO!", imposterEscaped: "¡FRACASO!", theImposterWas: "El Impostor era", theWordWas: "La palabra era", newGame: "NUEVA PARTIDA", imposterRoleTitle: "Eres el Impostor", imposterRoleDesc: "No conoces la palabra. ¡Miente con estilo!", imposterGotIt: "ENTENDIDO", crewRoleTitle: "La palabra secreta es", crewGotIt: "LISTO", timeOutTitle: "¡TIEMPO AGOTADO!", timeOutDesc: "Deben votar inmediatamente.", timeOutVote: "VOTAR", defaultPlayer: "Jugador",
+                categories: { "Animales": ["León", "Elefante", "Delfín"], "Comida": ["Pizza", "Sushi", "Tacos"], "Películas": ["Titanic", "Avatar", "Batman"], "Superhéroes": ["Spider-Man", "Superman", "Hulk"] }
+            },
+            en: {
+                setupTitle: "Settings", namesTitle: "Names", langLabel: "Language / Idioma", playersLabel: "Players", timeLabel: "Time", catLabel: "Category", nextBtn: "NEXT", backBtn: "BACK", adjustBtn: "SETTINGS", startBtn: "START GAME", passDevice: "Pass the device", viewRole: "VIEW MY ROLE", ready: "Ready!", starterIs: "The one starting the round is:", startTime: "START TIMER!", gameCat: "Category", gameTime: "Time", gameStartTurn: "Initial Turn", gameDesc: "Say your word in order and start the debate.", goToVote: "GO TO VOTE", whoLies: "Who's lying?", idLabel: "ID #", imposterCaught: "CAUGHT!", imposterEscaped: "FAILED!", theImposterWas: "The Imposter was", theWordWas: "The word was", newGame: "NEW GAME", imposterRoleTitle: "You are the Imposter", imposterRoleDesc: "You don't know the word. Lie with style!", imposterGotIt: "UNDERSTOOD", crewRoleTitle: "The secret word is", crewGotIt: "READY", timeOutTitle: "TIME'S UP!", timeOutDesc: "You must vote immediately.", timeOutVote: "VOTE", defaultPlayer: "Player",
+                categories: { "Animals": ["Lion", "Elephant", "Dolphin"], "Food": ["Pizza", "Sushi", "Tacos"], "Movies": ["Titanic", "Avatar", "Batman"], "Superheroes": ["Spider-Man", "Superman", "Hulk"] }
+            },
+            fr: {
+                setupTitle: "Paramètres", namesTitle: "Noms", langLabel: "Langue", playersLabel: "Joueurs", timeLabel: "Temps", catLabel: "Catégorie", nextBtn: "SUIVANT", backBtn: "RETOUR", adjustBtn: "RÉGLAGES", startBtn: "DÉMARRER", passDevice: "Passez l'appareil", viewRole: "VOIR MON RÔLE", ready: "Prêts !", starterIs: "Celui qui commence est :", startTime: "LANCER LE TEMPS", gameCat: "Catégorie", gameTime: "Temps", gameStartTurn: "Premier tour", gameDesc: "Dites votre mot et débattez.", goToVote: "VOTER", whoLies: "Qui ment ?", idLabel: "ID #", imposterCaught: "CAPTURÉ !", imposterEscaped: "ÉCHEC !", theImposterWas: "L'Imposteur était", theWordWas: "Le mot était", newGame: "REJOUER", imposterRoleTitle: "Tu es l'Imposteur", imposterRoleDesc: "Tu ne connais pas le mot. Mens avec style !", imposterGotIt: "COMPRIS", crewRoleTitle: "Le mot secret est", crewGotIt: "PRÊT", timeOutTitle: "TEMPS ÉCOULÉ !", timeOutDesc: "Votez immédiatement.", timeOutVote: "VOTER", defaultPlayer: "Joueur",
+                categories: { "Animaux": ["Lion", "Éléphant", "Dauphin"], "Nourriture": ["Pizza", "Sushi", "Tacos"], "Films": ["Titanic", "Avatar", "Batman"], "Super-héros": ["Spider-Man", "Superman", "Hulk"] }
+            },
+            de: {
+                setupTitle: "Einstellungen", namesTitle: "Namen", langLabel: "Sprache", playersLabel: "Spieler", timeLabel: "Zeit", catLabel: "Kategorie", nextBtn: "WEITER", backBtn: "ZURÜCK", adjustBtn: "SETUP", startBtn: "SPIEL STARTEN", passDevice: "Gerät weitergeben", viewRole: "ROLLE SEHEN", ready: "Bereit!", starterIs: "Wer anfängt ist:", startTime: "ZEIT STARTEN", gameCat: "Kategorie", gameTime: "Zeit", gameStartTurn: "Erster Zug", gameDesc: "Sagt euer Wort und debattiert.", goToVote: "ABSTIMMEN", whoLies: "Wer lügt?", idLabel: "ID #", imposterCaught: "ERWISCHT!", imposterEscaped: "FEHLGESCHLAGEN!", theImposterWas: "Der Impostor war", theWordWas: "Das Wort war", newGame: "NEUES SPIEL", imposterRoleTitle: "Du bist der Impostor", imposterRoleDesc: "Du kennst das Wort nicht. Lüge mit Stil!", imposterGotIt: "VERSTANDEN", crewRoleTitle: "Das Geheimwort ist", crewGotIt: "BEREIT", timeOutTitle: "ZEIT ABGELAUFEN!", timeOutDesc: "Stimmt jetzt ab.", timeOutVote: "VOTEN", defaultPlayer: "Spieler",
+                categories: { "Tiere": ["Löwe", "Elefant", "Delfin"], "Essen": ["Pizza", "Sushi", "Tacos"], "Filme": ["Titanic", "Avatar", "Batman"], "Superhelden": ["Spider-Man", "Superman", "Hulk"] }
+            },
+            it: {
+                setupTitle: "Parametri", namesTitle: "Nomi", langLabel: "Lingua", playersLabel: "Giocatori", timeLabel: "Tempo", catLabel: "Categoria", nextBtn: "AVANTI", backBtn: "INDIETRO", adjustBtn: "SETUP", startBtn: "INIZIA", passDevice: "Passa il dispositivo", viewRole: "VEDI RUOLO", ready: "Pronti!", starterIs: "Chi inizia è:", startTime: "VIA AL TEMPO", gameCat: "Categoria", gameTime: "Tempo", gameStartTurn: "Primo turno", gameDesc: "Dite la parola e dibattete.", goToVote: "VOTA", whoLies: "Chi mente?", idLabel: "ID #", imposterCaught: "PRESO!", imposterEscaped: "FALLITO!", theImposterWas: "L'Impostore era", theWordWas: "La parola era", newGame: "NUOVA PARTITA", imposterRoleTitle: "Sei l'Impostore", imposterRoleDesc: "Non conosci la parola. Menti con stile!", imposterGotIt: "CAPITO", crewRoleTitle: "La parola è", crewGotIt: "PRONTO", timeOutTitle: "TEMPO SCADUTO!", timeOutDesc: "Votate subito.", timeOutVote: "VOTA", defaultPlayer: "Giocatore",
+                categories: { "Animali": ["Leone", "Elefante", "Delfino"], "Cibo": ["Pizza", "Sushi", "Tacos"], "Film": ["Titanic", "Avatar", "Batman"], "Supereroi": ["Spider-Man", "Superman", "Hulk"] }
+            },
+            bg: {
+                setupTitle: "Настройки", namesTitle: "Имена", langLabel: "Език", playersLabel: "Играчи", timeLabel: "Време", catLabel: "Категория", nextBtn: "НАПРЕД", backBtn: "НАЗАД", adjustBtn: "ОПЦИИ", startBtn: "СТАРТ", passDevice: "Подай устройството", viewRole: "ВИЖ РОЛЯТА", ready: "Готови!", starterIs: "Първи започва:", startTime: "СТАРТ НА ВРЕМЕТО", gameCat: "Категория", gameTime: "Време", gameStartTurn: "Първи ход", gameDesc: "Кажете думата и започнете дебат.", goToVote: "КЪМ ГЛАСУВАНЕ", whoLies: "Кой лъже?", idLabel: "ID #", imposterCaught: "ХВАНАТ!", imposterEscaped: "ПРОСВЕР!", theImposterWas: "Импосторът беше", theWordWas: "Думата беше", newGame: "НОВА ИГРА", imposterRoleTitle: "Ти си Импосторът", imposterRoleDesc: "Не знаеш думата. Лъжи със стил!", imposterGotIt: "РАЗБРАХ", crewRoleTitle: "Тайната дума е", crewGotIt: "ГОТОВ", timeOutTitle: "ВРЕМЕТО ИЗТЕЧЕ!", timeOutDesc: "Гласувайте веднага.", timeOutVote: "ГЛАСУВАЙ", defaultPlayer: "Играч",
+                categories: { "Животни": ["Лъв", "Слон", "Делфин"], "Храна": ["Пица", "Суши", "Такос"], "Филми": ["Титаник", "Аватар", "Батман"], "Герои": ["Спайдърмен", "Супермен", "Хълк"] }
+            },
+            ru: {
+                setupTitle: "Настройки", namesTitle: "Имена", langLabel: "Язык", playersLabel: "Игроки", timeLabel: "Время", catLabel: "Категория", nextBtn: "ДАЛЕЕ", backBtn: "НАЗАД", adjustBtn: "ОПЦИИ", startBtn: "НАЧАТЬ", passDevice: "Передай устройство", viewRole: "УЗНАТЬ РОЛЬ", ready: "Готовы!", starterIs: "Первым ходит:", startTime: "СТАРТ ВРЕМЕНИ", gameCat: "Категория", gameTime: "Время", gameStartTurn: "Первый ход", gameDesc: "Назовите слово и начните дебаты.", goToVote: "ГОЛОСОВАТЬ", whoLies: "Кто лжет?", idLabel: "ID #", imposterCaught: "ПОЙМАН!", imposterEscaped: "ПРОВАЛ!", theImposterWas: "Импостором был", theWordWas: "Словом было", newGame: "НОВАЯ ИГРА", imposterRoleTitle: "Ты — Импостор", imposterRoleDesc: "Ты не знаешь слово. Лги красиво!", imposterGotIt: "ПОНЯЛ", crewRoleTitle: "Секретное слово:", crewGotIt: "ГОТОВО", timeOutTitle: "ВРЕМЯ ВЫШЛО!", timeOutDesc: "Голосуйте немедленно.", timeOutVote: "ГОЛОС", defaultPlayer: "Игрок",
+                categories: { "Животные": ["Лев", "Слон", "Дельфин"], "Еда": ["Пицца", "Суши", "Тако"], "Фильмы": ["Титаник", "Аватар", "Бэтмен"], "Герои": ["Человек-паук", "Супермен", "Халк"] }
+            },
+            ja: {
+                setupTitle: "設定", namesTitle: "名前", langLabel: "言語", playersLabel: "人数", timeLabel: "時間", catLabel: "カテゴリー", nextBtn: "次へ", backBtn: "戻る", adjustBtn: "調整", startBtn: "開始", passDevice: "端末を渡してください", viewRole: "役割を確認", ready: "準備完了！", starterIs: "最初のプレイヤー：", startTime: "タイマースタート", gameCat: "カテゴリー", gameTime: "時間", gameStartTurn: "初手", gameDesc: "順番に単語を言い、議論してください。", goToVote: "投票へ", whoLies: "嘘つきは誰？", idLabel: "ID #", imposterCaught: "逮捕！", imposterEscaped: "失敗！", theImposterWas: "インポスターは：", theWordWas: "単語は：", newGame: "もう一度", imposterRoleTitle: "あなたはインポスターです", imposterRoleDesc: "単語を知りません。うまく嘘をついて！", imposterGotIt: "了解", crewRoleTitle: "秘密の単語は：", crewGotIt: "OK", timeOutTitle: "時間切れ！", timeOutDesc: "すぐに投票してください。", timeOutVote: "投票", defaultPlayer: "プレイヤー",
+                categories: { "動物": ["ライオン", "ゾウ", "イルカ"], "食べ物": ["ピザ", "寿司", "タコス"], "映画": ["タイタニック", "アバター", "バットマン"], "ヒーロー": ["スパイダーマン", "スーパーマン", "ハルク"] }
+            },
+            zh: {
+                setupTitle: "设置", namesTitle: "名字", langLabel: "语言", playersLabel: "玩家人数", timeLabel: "时间", catLabel: "类别", nextBtn: "下一步", backBtn: "返回", adjustBtn: "调整", startBtn: "开始游戏", passDevice: "传给下一位", viewRole: "查看身份", ready: "准备好了吗？", starterIs: "先手玩家是：", startTime: "开始计时", gameCat: "类别", gameTime: "时间", gameStartTurn: "首轮", gameDesc: "轮流说出词语并进行讨论。", goToVote: "去投票", whoLies: "谁在撒谎？", idLabel: "ID #", imposterCaught: "抓住了！", imposterEscaped: "失败！", theImposterWas: "伪装者是：", theWordWas: "词语是：", newGame: "再来一局", imposterRoleTitle: "你是伪装者", imposterRoleDesc: "你不知道词语。请编造一个词！", imposterGotIt: "明白", crewRoleTitle: "秘密词语是：", crewGotIt: "好的", timeOutTitle: "时间到！", timeOutDesc: "请立即投票。", timeOutVote: "投票", defaultPlayer: "玩家",
+                categories: { "动物": ["狮子", "大象", "海豚"], "食物": ["比萨", "寿司", "塔可"], "电影": ["泰坦尼克号", "阿凡达", "蝙蝠侠"], "英雄": ["蜘蛛侠", "超人", "浩克"] }
+            },
+            ar: {
+                setupTitle: "الإعدادات", namesTitle: "الأسماء", langLabel: "اللغة", playersLabel: "اللاعبين", timeLabel: "الوقت", catLabel: "الفئة", nextBtn: "التالي", backBtn: "عودة", adjustBtn: "تعديل", startBtn: "ابدأ اللعبة", passDevice: "مرر الجهاز", viewRole: "رؤية دوري", ready: "مستعد؟", starterIs: "الذي يبدأ الجولة هو:", startTime: "ابدأ الوقت", gameCat: "الفئة", gameTime: "الوقت", gameStartTurn: "البداية", gameDesc: "قل كلمتك بالترتيب وابدأ النقاش.", goToVote: "تصويت", whoLies: "من الكاذب؟", idLabel: "رقم #", imposterCaught: "تم القبض عليه!", imposterEscaped: "فشل!", theImposterWas: "المحتال كان", theWordWas: "الكلمة كانت", newGame: "لعبة جديدة", imposterRoleTitle: "أنت المحتال", imposterRoleDesc: "أنت لا تعرف الكلمة. اكذب بذكاء!", imposterGotIt: "فهمت", crewRoleTitle: "الكلمة السرية هي", crewGotIt: "مستعد", timeOutTitle: "انتهى الوقت!", timeOutDesc: "يجب التصويت الآن.", timeOutVote: "تصويت", defaultPlayer: "لاعب",
+                categories: { "حيوانات": ["أسد", "فيل", "دلفين"], "طعام": ["بيتزا", "سوشي", "تاكو"], "أفلام": ["تيتانيك", "أفاتار", "باتمان"], "أبطال": ["سبايدر مان", "سوبرمان", "هالك"] }
+            }
+        };
+
+        const state = {
+            lang: 'es',
+            phase: 'setup_basic',
+            players: [],
+            numPlayers: 4,
+            customNames: {},
+            category: "",
+            secretWord: "",
+            imposterIndex: -1,
+            revealIndex: 0,
+            startingPlayerIndex: -1,
+            maxTimeSeconds: 120,
+            remainingTime: 120,
+            timerInterval: null
+        };
+
+        function t(key) { return I18N[state.lang][key]; }
+
+        function updateDirection() {
+            document.body.dir = (state.lang === 'ar' ? 'rtl' : 'ltr');
+        }
+
+        function validateCategory() {
+            const cats = Object.keys(I18N[state.lang].categories);
+            if (!state.category || !cats.includes(state.category)) {
+                state.category = cats[0];
+            }
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function getPlayerName(index) {
+            return state.customNames[index] || `${t('defaultPlayer')} ${index + 1}`;
+        }
+
+        function adjustPlayers(val) {
+            state.numPlayers = Math.max(3, Math.min(12, state.numPlayers + val));
+            render();
+        }
+
+        function render() {
+            updateDirection();
+            validateCategory();
+            const container = document.getElementById('game-container');
+            const data = I18N[state.lang];
+            
+            if (state.phase === 'setup_basic') {
+                container.innerHTML = `
+                    <div class="glass p-6 rounded-3xl space-y-6">
+                        <h2 class="text-2xl font-black tracking-tight">${t('setupTitle')}</h2>
+                        <div class="space-y-2">
+                            <label class="text-[10px] text-slate-500 uppercase font-black tracking-widest">${t('langLabel')}</label>
+                            <select onchange="state.lang = this.value; render();" class="w-full bg-slate-800 p-4 rounded-xl border-none font-bold outline-none ring-1 ring-white/10">
+                                <option value="es" ${state.lang === 'es' ? 'selected' : ''}>Español</option>
+                                <option value="en" ${state.lang === 'en' ? 'selected' : ''}>English</option>
+                                <option value="fr" ${state.lang === 'fr' ? 'selected' : ''}>Français</option>
+                                <option value="de" ${state.lang === 'de' ? 'selected' : ''}>Deutsch</option>
+                                <option value="it" ${state.lang === 'it' ? 'selected' : ''}>Italiano</option>
+                                <option value="bg" ${state.lang === 'bg' ? 'selected' : ''}>Български</option>
+                                <option value="ru" ${state.lang === 'ru' ? 'selected' : ''}>Русский</option>
+                                <option value="ja" ${state.lang === 'ja' ? 'selected' : ''}>日本語</option>
+                                <option value="zh" ${state.lang === 'zh' ? 'selected' : ''}>中文</option>
+                                <option value="ar" ${state.lang === 'ar' ? 'selected' : ''}>العربية</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] text-slate-500 uppercase font-black tracking-widest">${t('playersLabel')}</label>
+                            <div class="flex items-center gap-4 bg-slate-900/50 p-2 rounded-2xl">
+                                <button onclick="adjustPlayers(-1)" class="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-xl font-bold">-</button>
+                                <span class="flex-grow text-center text-3xl font-black">${state.numPlayers}</span>
+                                <button onclick="adjustPlayers(1)" class="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-xl font-bold">+</button>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] text-slate-500 uppercase font-black tracking-widest">${t('timeLabel')}: ${formatTime(state.maxTimeSeconds)}</label>
+                            <input type="range" min="30" max="600" step="30" value="${state.maxTimeSeconds}" oninput="state.maxTimeSeconds = parseInt(this.value); render();" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] text-slate-500 uppercase font-black tracking-widest">${t('catLabel')}</label>
+                            <select onchange="state.category = this.value" class="w-full bg-slate-800 p-4 rounded-xl border-none font-bold outline-none ring-1 ring-white/10">
+                                ${Object.keys(data.categories).map(cat => `<option value="${cat}" ${cat === state.category ? 'selected' : ''}>${cat}</option>`).join('')}
+                            </select>
+                        </div>
+                        <button onclick="state.phase = 'setup_names'; render();" class="w-full bg-blue-600 py-5 rounded-2xl font-black text-lg shadow-xl flex items-center justify-center gap-2">
+                            <span>${t('nextBtn')}</span> <span class="next-arrow">➔</span>
+                        </button>
+                    </div>
+                `;
+            } else if (state.phase === 'setup_names') {
+                let inputs = "";
+                for(let i=0; i<state.numPlayers; i++) {
+                    inputs += `<div class="flex items-center gap-3">
+                        <span class="text-[10px] font-black text-slate-500 w-6">${i+1}</span>
+                        <input type="text" placeholder="${t('defaultPlayer')} ${i+1}" value="${state.customNames[i] || ''}" oninput="state.customNames[${i}] = this.value" class="input-dark flex-grow text-sm font-semibold">
+                    </div>`;
+                }
+                container.innerHTML = `<div class="glass p-6 rounded-3xl space-y-6 flex flex-col max-h-[70vh]">
+                    <div class="flex justify-between items-center"><h2 class="text-2xl font-black tracking-tight">${t('namesTitle')}</h2><button onclick="state.phase = 'setup_basic'; render();" class="btn-back">⬅ ${t('backBtn')}</button></div>
+                    <div class="space-y-3 overflow-y-auto flex-grow pr-2">${inputs}</div>
+                    <button onclick="startGame()" class="w-full bg-blue-600 py-5 rounded-2xl font-black text-lg shadow-xl">${t('startBtn')}</button>
+                </div>`;
+            } else if (state.phase === 'reveal') {
+                const name = getPlayerName(state.revealIndex);
+                container.innerHTML = `<div class="glass p-8 rounded-3xl text-center space-y-8 flex-grow flex flex-col justify-center relative">
+                    <div onclick="state.phase='setup_names'; render();" class="absolute top-6 left-6 btn-back">⬅ ${t('adjustBtn')}</div>
+                    <div class="space-y-2"><p class="text-blue-400 font-bold uppercase tracking-widest text-[10px]">${t('passDevice')}</p><h2 class="text-3xl font-black uppercase break-words">${name}</h2></div>
+                    <button onclick="showSecret()" class="w-full py-12 border-2 border-dashed border-slate-700 rounded-3xl text-slate-500 font-black text-xl active:bg-slate-800">${t('viewRole')}</button>
+                </div>`;
+            } else if (state.phase === 'starter') {
+                container.innerHTML = `<div class="glass p-8 rounded-3xl text-center space-y-8 flex-grow flex flex-col justify-center">
+                    <div class="space-y-4"><div class="text-6xl">📢</div><h2 class="text-2xl font-bold text-slate-400 uppercase tracking-widest">${t('ready')}</h2><p class="text-slate-300 text-sm">${t('starterIs')}</p>
+                    <div class="py-6 px-4 bg-blue-600 rounded-3xl shadow-lg"><h3 class="text-3xl font-black text-white uppercase break-words">${getPlayerName(state.startingPlayerIndex)}</h3></div></div>
+                    <button onclick="startMatch()" class="w-full bg-green-600 py-5 rounded-2xl font-black uppercase shadow-lg">${t('startTime')}</button>
+                </div>`;
+            } else if (state.phase === 'play') {
+                const isCritical = state.remainingTime <= 10;
+                container.innerHTML = `<div class="glass p-6 rounded-3xl space-y-6 flex-grow flex flex-col">
+                    <div class="flex justify-between items-center">
+                        <div><p class="text-[10px] text-slate-500 uppercase font-black">${t('gameCat')}</p><p class="text-blue-400 font-bold">${state.category}</p></div>
+                        <div class="text-right"><p class="text-[10px] text-slate-500 uppercase font-black">${t('gameTime')}</p><p class="text-2xl font-black ${isCritical ? 'timer-critical' : ''}">${formatTime(state.remainingTime)}</p></div>
+                    </div>
+                    <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden"><div class="h-full bg-blue-500 transition-all duration-1000" style="width: ${(state.remainingTime/state.maxTimeSeconds)*100}%; background: ${isCritical ? '#ef4444' : '#3b82f6'}"></div></div>
+                    <div class="flex-grow flex flex-col justify-center items-center text-center">
+                        <div class="p-6 bg-slate-900/50 rounded-2xl border border-slate-700 w-full"><p class="text-[10px] text-slate-500 uppercase font-black mb-2">${t('gameStartTurn')}</p><p class="text-2xl font-black text-blue-400 uppercase">${getPlayerName(state.startingPlayerIndex)}</p><p class="text-xs text-slate-400 mt-4 italic">${t('gameDesc')}</p></div>
+                    </div>
+                    <button onclick="stopTimerAndVote()" class="w-full bg-red-600/20 border border-red-500/50 text-red-500 py-4 rounded-2xl font-black uppercase">${t('goToVote')}</button>
+                </div>`;
+            } else if (state.phase === 'vote') {
+                container.innerHTML = `<div class="glass p-6 rounded-3xl space-y-4">
+                    <div class="text-center mb-4"><h2 class="text-2xl font-black italic tracking-tight">${t('whoLies')}</h2></div>
+                    <div class="grid grid-cols-1 gap-2 max-h-[60vh] overflow-y-auto pr-1">
+                        ${state.players.map((p, i) => `<button onclick="finishGame(${i})" class="w-full p-4 bg-slate-800 hover:bg-slate-700 rounded-xl flex items-center justify-between font-bold border border-white/5">
+                            <span class="text-slate-500 uppercase text-[9px] font-black">${t('idLabel')}${i + 1}</span><span class="uppercase truncate max-w-[150px]">${getPlayerName(i)}</span><span class="w-2 h-2 rounded-full bg-red-500"></span>
+                        </button>`).join('')}
+                    </div>
+                </div>`;
+            }
+        }
+
+        function startGame() {
+            const data = I18N[state.lang];
+            const words = data.categories[state.category];
+            state.secretWord = words[Math.floor(Math.random() * words.length)];
+            state.imposterIndex = Math.floor(Math.random() * state.numPlayers);
+            state.startingPlayerIndex = Math.floor(Math.random() * state.numPlayers);
+            state.players = Array.from({length: state.numPlayers}, (_, i) => ({ id: i, role: i === state.imposterIndex ? 'IMPOSTOR' : 'NORMAL' }));
+            state.revealIndex = 0;
+            state.phase = 'reveal';
+            render();
+        }
+
+        function showSecret() {
+            const isImposter = (state.revealIndex === state.imposterIndex);
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modal-content');
+            if (isImposter) {
+                content.innerHTML = `<div class="space-y-6"><div class="text-6xl">🎭</div><h2 class="text-2xl font-black text-red-500 uppercase">${t('imposterRoleTitle')}</h2><p class="text-slate-300 text-sm">${t('imposterRoleDesc')}</p><p class="text-[10px] uppercase font-black border-t border-white/5 pt-2">${t('gameCat')}: ${state.category}</p><button onclick="nextPlayer()" class="w-full bg-red-600 py-4 rounded-2xl font-black uppercase mt-4">${t('imposterGotIt')}</button></div>`;
+            } else {
+                content.innerHTML = `<div class="space-y-6"><div class="text-6xl">🔑</div><p class="text-[10px] font-black uppercase tracking-widest">${t('crewRoleTitle')}</p><h2 class="text-3xl font-black text-white uppercase">${state.secretWord}</h2><button onclick="nextPlayer()" class="w-full bg-blue-600 py-4 rounded-2xl font-black uppercase mt-4">${t('crewGotIt')}</button></div>`;
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function nextPlayer() {
+            document.getElementById('modal').classList.add('hidden');
+            if (state.revealIndex < state.numPlayers - 1) {
+                state.revealIndex++; render();
+            } else {
+                state.phase = 'starter'; render();
+            }
+        }
+
+        function startMatch() {
+            state.phase = 'play'; state.remainingTime = state.maxTimeSeconds; render();
+            state.timerInterval = setInterval(() => { state.remainingTime--; if (state.remainingTime <= 0) stopTimerAndVote(true); else render(); }, 1000);
+        }
+
+        function stopTimerAndVote(auto = false) {
+            clearInterval(state.timerInterval); state.phase = 'vote';
+            if (auto) {
+                const modal = document.getElementById('modal');
+                document.getElementById('modal-content').innerHTML = `<h2 class="text-2xl font-black text-yellow-500 uppercase">${t('timeOutTitle')}</h2><p class="text-slate-400 text-sm mt-2">${t('timeOutDesc')}</p><button onclick="document.getElementById('modal').classList.add('hidden'); render();" class="mt-8 w-full bg-yellow-600 py-4 rounded-2xl font-black uppercase shadow-lg">${t('timeOutVote')}</button>`;
+                modal.classList.remove('hidden');
+            } else render();
+        }
+
+        function finishGame(votedIndex) {
+            const isCorrect = (votedIndex === state.imposterIndex);
+            const modal = document.getElementById('modal');
+            document.getElementById('modal-content').innerHTML = `
+                <div class="space-y-8 flex flex-col items-center">
+                    <h2 class="text-4xl font-black ${isCorrect ? 'text-emerald-400' : 'text-red-500'} italic leading-tight">${isCorrect ? t('imposterCaught') : t('imposterEscaped')}</h2>
+                    <div class="space-y-4 w-full">
+                        <div class="p-4 bg-slate-900 rounded-2xl border border-white/5 shadow-inner"><p class="text-[10px] font-black uppercase tracking-widest mb-1">${t('theImposterWas')}</p><p class="text-2xl font-black uppercase">${getPlayerName(state.imposterIndex)}</p></div>
+                        <div class="p-4 bg-slate-900 rounded-2xl border border-white/5 shadow-inner"><p class="text-[10px] font-black uppercase tracking-widest mb-1">${t('theWordWas')}</p><p class="text-2xl font-black text-blue-400 uppercase">${state.secretWord}</p></div>
+                    </div>
+                    <button onclick="resetGame()" class="w-full bg-white text-slate-900 py-5 rounded-2xl font-black uppercase">${t('newGame')}</button>
+                </div>`;
+            modal.classList.remove('hidden');
+        }
+
+        function resetGame() { document.getElementById('modal').classList.add('hidden'); state.phase = 'setup_basic'; render(); }
+
+        render();
+    </script>
+</body>
+</html>
+
